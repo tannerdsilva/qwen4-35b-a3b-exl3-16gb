@@ -1,0 +1,63 @@
+# TabbyAPI profile — 16 GB NVIDIA card (RTX 5060 16 GB, sm_120): maximum context and features
+#
+# What fits, measured on the same CUDA path (docs/tuning-16gb.md has the full ladder):
+#   cache_size 98304, cache_mode Q8, vision offloaded
+#     -> 15,277 MiB of VRAM loaded, 15,405 MiB after an image request
+#        (a second run of the same config measured 15,123 and 15,397 MiB: allocator variance)
+# That leaves ~1 GiB on a 16,384 MiB card, which a normal Windows desktop needs. 131072 fits
+# too (15,737 MiB loaded) but an image request peaks at 16,165 MiB — only 219 MiB spare — so it
+# is documented as the stretch setting, not the default.
+#
+# The model's native window is 1,048,576 tokens, but the attention cache must live in VRAM:
+# memory.sysmem_kv_cache is a *prompt-reuse* tier (prefix caching across requests), not extra
+# addressable context. A 1M-token window measures ~28.6 GiB of KV at FP16 and clamps n_ctx to
+# cache_size, so it cannot be served from a 16 GB card at any quality-preserving quantisation.
+network:
+  host: 0.0.0.0
+  port: 5000
+  disable_auth: true
+  api_servers: ["OAI"]
+
+logging:
+  log_live_status: true
+  log_timestamps: true
+  log_prompt: false
+  log_generation_params: true
+
+model:
+  model_dir: /models
+  model_name: Qwen4-35B-A3B-EXL3-16GB
+  backend: exllamav3
+
+  max_seq_len: 98304
+  cache_size: 98304
+  # Quantized KV: halves the cache versus FP16 for the same VRAM, which is what buys 96K
+  # instead of 48K. Q8 is the near-lossless setting; Q6/Q4 buy more context at real cost.
+  cache_mode: Q8
+  gpu_split_auto: true
+
+  # The 10M-row n-gram (PLE) table is 41 GB on disk. Stream it; never hold it in RAM.
+  ngram_ram: false
+  embed_stream_from_disk: false
+
+  # Vision on, weights pinned in host RAM and streamed to the GPU per image: loading the
+  # tower normally costs ~1.05 GiB of VRAM, which this card cannot spare.
+  vision: true
+  vision_offload: true
+  reasoning: true
+  tool_format: qwen3_coder
+  template_vars_default:
+    reasoning_effort: high
+
+memory:
+  # Prompt-reuse K/V tier in host RAM (MB). One 128K context is ~1.8 GiB at Q8, so 4 GiB holds
+  # two for fast multi-turn / agentic prefix reuse. Set 0 to disable the tier entirely.
+  sysmem_kv_cache: 4096
+  # Recurrent (GatedDeltaNet) state checkpoints in host RAM, in MB.
+  sysmem_recurrent_cache: 4096
+  # Image-embedding cache in host RAM, in MB (only used with vision on).
+  sysmem_multimodal_cache: 1024
+  cuda_malloc_async: false
+
+sampling:
+  override_preset: qwen4_thinking

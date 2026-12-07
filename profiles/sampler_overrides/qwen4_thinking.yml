@@ -1,0 +1,28 @@
+# Qwen4-35B-A3B recommended sampling — THINKING mode (the model's default).
+# Source: Qwen/Qwen4-35B-A3B model card, "recommended sets of sampling parameters":
+#   temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0
+# force: false — a client that sends its own value keeps it; this is the server default only.
+
+temperature:
+  override: 1.0
+  force: false
+
+top_p:
+  override: 0.95
+  force: false
+
+top_k:
+  override: 20
+  force: false
+
+min_p:
+  override: 0.0
+  force: false
+
+presence_penalty:
+  override: 0.0
+  force: false
+
+repetition_penalty:
+  override: 1.0
+  force: false

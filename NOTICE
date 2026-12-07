@@ -1,0 +1,33 @@
+# NOTICE
+
+This repository is a serving recipe. It contains no model weights, no engine source and no
+server source: `scripts/prepare.*` fetches and builds them, and they carry their own terms.
+
+## The model
+
+- `Mia-AiLab/Qwen4-35B-A3B-EXL3-16GB` — EXL3 quantization by **Mia's AI Lab**.
+  License: **Apache-2.0** (declared on the model card).
+- Base model `Qwen/Qwen4-35B-A3B` — **Alibaba Qwen**. License: **Apache-2.0**.
+- Quantization format **EXL3** and the reference implementation `exllamav3` — **Turboderp**.
+  License: **MIT**.
+
+The recipe pins the model to revision `550992c508ec102309bb4e80b0c2bc3053c1a780` and records
+it in every start (see the README's configuration table).
+
+## The software this recipe builds into an image
+
+| Component | Pinned revision | License |
+|---|---|---|
+| [`turboderp-org/exllamav3`](https://github.com/turboderp-org/exllamav3) (inference engine) | `a36906ac13aca17accf596bdb91c90f9a456d945` (dev, 2026-12-07) | MIT |
+| [`theroyallab/tabbyAPI`](https://github.com/theroyallab/tabbyAPI) (OpenAI-compatible server) | `5a9afb1620734c22aeb46af86cdd6642ea7fa970` (2026-12-04) | **AGPL-3.0** |
+| `nvcr.io/nvidia/pytorch:26.07-py3` (base image: PyTorch, CUDA, Triton) | tag | NVIDIA NGC terms; PyTorch BSD-3-Clause; CUDA EULA |
+| `python:3.12-slim` (used only to download weights) | tag | Python PSF license, Debian |
+
+**AGPL note.** TabbyAPI is AGPL-3.0. Using the image yourself is unproblematic. If you
+**redistribute** the built image (push it to a registry, hand the tarball to someone else), the
+AGPL's source-availability obligations apply to TabbyAPI inside it. This repository therefore
+ships only recipes and scripts (MIT) and never a prebuilt image.
+
+## Attribution
+
+See `CREDITS.md` for the people and projects that did the work this recipe assembles.

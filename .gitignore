@@ -1,0 +1,14 @@
+# Model weights (56 GB) and the pinned sources fetched by scripts/prepare.*
+models/
+exllamav3/
+tabbyAPI/
+
+# Effective config generated from profile + CONTEXT/VISION overrides
+.state/
+
+# Local settings
+.env
+
+# Verification output
+verify.json
+*.log
